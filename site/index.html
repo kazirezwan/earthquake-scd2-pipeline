@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Earthquake catalogue with full revision history (SCD Type 2)</title>
+<meta name="description" content="A live pipeline that keeps every revision of every USGS earthquake event as Slowly Changing Dimension Type 2 history, refreshed every three hours.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%23c0392b%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="style.css">
+<style>#map{height:440px;border-radius:10px;border:1px solid var(--line)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}</style>
+</head>
+<body>
+<header>
+  <h1>Earthquakes, with every revision kept</h1>
+  <p>USGS revises events after first publishing them (automatic → reviewed, new magnitudes, moved epicentres, deletions). This pipeline stores each version with a validity interval — a Slowly Changing Dimension Type 2 — and refreshes every 3 hours. <span id="fresh" class="small"></span></p>
+</header>
+<main>
+  <div class="grid" id="kpis"></div>
+  <div class="card"><h2>Last 7 days, magnitude 2.5+</h2><p class="small muted">Circle size = magnitude; colour = depth (red shallow → blue deep). Click for details.</p><div id="map"></div></div>
+  <div class="card"><h2>Events per day (last 30 days)</h2><div id="daily"></div></div>
+  <div class="two">
+    <div class="card"><h2>How often does each network revise?</h2><table id="revisions"></table><p class="small muted">Share of events with more than one version, mean absolute magnitude change between first and latest version, and median hours from first (automatic) publication to review.</p></div>
+    <div class="card"><h2>What changes between versions</h2><div id="kinds"></div></div>
+  </div>
+  <div class="card"><h2>Latest revisions captured</h2><table id="changes"></table></div>
+  <div class="card"><h2>Largest events (last 30 days)</h2><table id="largest"></table></div>
+  <div class="card small">
+    <h2>How the history works</h2>
+    <p>Every run validates the feed against a data contract, deduplicates the snapshot, and merges it into <code>events_history.parquet</code>: unknown events are inserted as version 1; events whose tracked attributes changed <i>and</i> whose source <code>updated</code> time is newer get their current row closed (<code>valid_to</code>) and a new version appended; older or identical copies are ignored. Queries like "what did the catalogue say on 1 Dec at noon?" are a filter on <code>valid_from &lt;= t &lt; valid_to</code>. Machine-readable: <a href="data/meta.json">meta.json</a>.</p>
+  </div>
+</main>
+<footer>MIT · <a href="https://github.com/kazirezwan/earthquake-scd2-pipeline">pipeline source on GitHub</a> · data: USGS Earthquake Hazards Program (public domain)</footer>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
